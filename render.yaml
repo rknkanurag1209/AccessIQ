@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: accessiq
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT wsgi:application
+    healthCheckPath: /
+    disk:
+      name: accessiq-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ACCESSIQ_DATA_DIR
+        value: /var/data
+      - key: ACCESSIQ_SECRET_KEY
+        generateValue: true
