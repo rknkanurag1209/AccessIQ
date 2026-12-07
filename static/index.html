@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AccessIQ — File Access Management &amp; Permission Impact Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=7" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Authentication & First-Time Setup -->
+  <section id="auth-view" class="auth-shell hidden">
+    <div class="auth-wrapper">
+      <div class="auth-header">
+        <div class="brand-row">
+          <span class="brand-badge">IQ</span>
+          <h1>AccessIQ</h1>
+        </div>
+        <p class="app-subtitle">
+          A Smart File Access Management and Permission Impact Analysis System for Organizations Using Set Theory, Boolean Logic and Graph Theory.
+        </p>
+      </div>
+
+      <div class="panel auth-panel">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" data-auth-tab="employee-login" type="button">Employee Sign In</button>
+          <button class="auth-tab" data-auth-tab="employee-register" type="button">Employee Registration</button>
+          <button class="auth-tab" data-auth-tab="admin-login" type="button">Administrator Sign In</button>
+        </div>
+
+        <!-- Employee Sign In -->
+        <form id="employee-login-form" class="auth-form">
+          <div class="form-group">
+            <label for="emp-login-id">Employee ID or Organizational Email</label>
+            <input id="emp-login-id" type="text" placeholder="e.g. EMP001 or user@org.com" required />
+          </div>
+          <div class="form-group">
+            <label for="emp-login-password">Password</label>
+            <input id="emp-login-password" type="password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <!-- Employee Registration -->
+        <form id="employee-register-form" class="auth-form hidden">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="reg-emp-code">Unique Employee ID</label>
+              <input id="reg-emp-code" type="text" placeholder="EMP001" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-full-name">Full Name</label>
+              <input id="reg-full-name" type="text" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Organizational Email</label>
+            <input id="reg-email" type="email" placeholder="name@organization.com" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="reg-department">Department</label>
+              <input id="reg-department" type="text" placeholder="Finance, HR, IT..." required />
+            </div>
+            <div class="form-group">
+              <label for="reg-role">Job Role</label>
+              <input id="reg-role" type="text" placeholder="Analyst, Engineer..." required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (minimum 6 characters)</label>
+            <input id="reg-password" type="password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Registration</button>
+          <p class="note-text">New registrations remain in <strong>PENDING</strong> status until approved by an administrator.</p>
+        </form>
+
+        <!-- Administrator Sign In / First-Time Setup -->
+        <div id="admin-login-panel" class="auth-form hidden">
+          <form id="admin-setup-form" class="auth-form hidden">
+            <div class="notice-box">
+              <strong>Initial Administrator Setup Required</strong><br />
+              No administrator account exists in the database yet. Create the first administrator account below.
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="setup-admin-user">Administrator Username</label>
+                <input id="setup-admin-user" type="text" placeholder="e.g. sysadmin" required />
+              </div>
+              <div class="form-group">
+                <label for="setup-admin-name">Full Name</label>
+                <input id="setup-admin-name" type="text" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="setup-admin-email">Email Address</label>
+              <input id="setup-admin-email" type="email" required />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="setup-admin-password">Password (min 8 chars)</label>
+                <input id="setup-admin-password" type="password" minlength="8" required />
+              </div>
+              <div class="form-group">
+                <label for="setup-admin-confirm">Confirm Password</label>
+                <input id="setup-admin-confirm" type="password" minlength="8" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Administrator Account</button>
+          </form>
+
+          <form id="admin-login-form" class="auth-form">
+            <div class="form-group">
+              <label for="admin-login-user">Username or Email</label>
+              <input id="admin-login-user" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="admin-login-password">Password</label>
+              <input id="admin-login-password" type="password" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign In as Administrator</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integrated Administrator Workspace -->
+  <div id="admin-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand-lockup">
+          <span class="brand-badge small">IQ</span>
+          <div>
+            <div class="brand-name">AccessIQ</div>
+            <div class="brand-tagline">
+              A Smart File Access Management and Permission Impact Analysis System for Organizations Using Set Theory, Boolean Logic and Graph Theory.
+            </div>
+          </div>
+        </div>
+
+        <div class="user-bar">
+          <span class="role-tag">Administrator</span>
+          <span id="admin-display-name" class="user-label"></span>
+          <button id="admin-logout-btn" class="btn btn-outline btn-sm" type="button">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="subbar">
+        <nav class="section-nav" aria-label="Workspace Sections">
+          <a class="section-link active" href="#sec-employees">Employees</a>
+          <a class="section-link" href="#sec-documents">Documents</a>
+          <a class="section-link" href="#sec-permissions">Access Permissions</a>
+          <a class="section-link" href="#sec-audit">Audit &amp; Analysis</a>
+          <a class="section-link" href="#sec-impact">Impact Assessment</a>
+          <a class="section-link" href="#sec-history">Change History</a>
+        </nav>
+
+        <div class="status-strip">
+          <span>Employees: <strong id="hdr-employees">0</strong></span>
+          <span id="hdr-pending-wrap">Pending: <strong id="hdr-pending">0</strong></span>
+          <span>Documents: <strong id="hdr-files">0</strong></span>
+          <span>Extra: <strong id="hdr-extra">0</strong></span>
+          <span>Missing: <strong id="hdr-missing">0</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- SECTION 1: EMPLOYEES & REGISTRATION APPROVAL -->
+      <section id="sec-employees" class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Employee Directory &amp; Registration Approval</h2>
+            <p class="section-sub">Approve or reject employee registrations, add records, and manage account status.</p>
+          </div>
+          <div class="inline-actions">
+            <input id="emp-search-input" class="search-field" type="search" placeholder="Filter by ID, name, department..." />
+            <button id="toggle-add-emp-btn" class="btn btn-primary btn-sm" type="button">+ Add Employee</button>
+          </div>
+        </div>
+
+        <div id="add-employee-drawer" class="panel form-drawer hidden">
+          <h3>Add New Employee</h3>
+          <form id="add-employee-form" class="inline-form-grid">
+            <div class="form-group">
+              <label for="add-emp-code">Employee ID</label>
+              <input id="add-emp-code" type="text" placeholder="EMP001" required />
+            </div>
+            <div class="form-group">
+              <label for="add-emp-name">Full Name</label>
+              <input id="add-emp-name" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="add-emp-email">Email</label>
+              <input id="add-emp-email" type="email" required />
+            </div>
+            <div class="form-group">
+              <label for="add-emp-dept">Department</label>
+              <input id="add-emp-dept" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="add-emp-role">Job Role</label>
+              <input id="add-emp-role" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="add-emp-password">Password (min 6 chars)</label>
+              <input id="add-emp-password" type="password" minlength="6" required />
+            </div>
+            <div class="drawer-actions">
+              <button id="cancel-add-emp-btn" class="btn btn-outline btn-sm" type="button">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save Employee</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Name &amp; Email</th>
+                  <th>Department &amp; Role</th>
+                  <th>Registration / Status</th>
+                  <th>Actual / Expected</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employees-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CENTRALIZED DOCUMENT REPOSITORY -->
+      <section id="sec-documents" class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Organizational Document Repository</h2>
+            <p class="section-sub">Upload, organize, preview, download, and manage PDF, Word, Excel, and PowerPoint files.</p>
+          </div>
+          <div class="inline-actions">
+            <input id="file-search-input" class="search-field" type="search" placeholder="Filter by ID, title, category, format..." />
+            <button id="toggle-upload-file-btn" class="btn btn-primary btn-sm" type="button">+ Upload Document</button>
+          </div>
+        </div>
+
+        <div id="upload-file-drawer" class="panel form-drawer hidden">
+          <h3>Upload Document (.pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx)</h3>
+          <form id="upload-file-form" class="inline-form-grid">
+            <div class="form-group">
+              <label for="up-file-code">Document ID</label>
+              <input id="up-file-code" type="text" placeholder="DOC001" required />
+            </div>
+            <div class="form-group">
+              <label for="up-file-title">Document Title</label>
+              <input id="up-file-title" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="up-file-category">Category</label>
+              <select id="up-file-category" required>
+                <option value="Department-wise" selected>Department-wise</option>
+                <option value="Public">Public</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="up-file-dept">Department</label>
+              <input id="up-file-dept" type="text" required />
+            </div>
+            <div class="form-group">
+              <label for="up-file-input">File</label>
+              <input id="up-file-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" required />
+            </div>
+            <div class="form-group span-full">
+              <label for="up-file-desc">Description</label>
+              <input id="up-file-desc" type="text" placeholder="Optional document summary" />
+            </div>
+            <div class="form-group span-full">
+              <p class="note-text" style="margin:0;">
+                <strong>Public:</strong> Expected Permission = 1 for all approved employees (Actual remains independent). <strong>Department-wise:</strong> Expected Permission = 1 only when employee and document departments match.
+              </p>
+            </div>
+            <div class="drawer-actions">
+              <button id="cancel-upload-file-btn" class="btn btn-outline btn-sm" type="button">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Upload Document</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>File ID</th>
+                  <th>Document Title</th>
+                  <th>Category</th>
+                  <th>Department</th>
+                  <th>Format &amp; Size</th>
+                  <th>Users (A / E)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="files-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: INDEPENDENT ACTUAL & EXPECTED PERMISSIONS -->
+      <section id="sec-permissions" class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Binary Access Permissions (1 = Access, 0 = No Access)</h2>
+            <p class="section-sub">Actual (A) is controlled manually by the administrator. Expected (E) is calculated automatically from document Category (Public or Department-wise) and departments.</p>
+          </div>
+          <div class="inline-actions">
+            <select id="perm-focus-mode">
+              <option value="employee">By Employee</option>
+              <option value="file">By Document</option>
+            </select>
+            <select id="perm-focus-target"></select>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th id="perm-target-col-header">Document</th>
+                  <th>Department</th>
+                  <th>Category / Role</th>
+                  <th>Actual Permission (A)</th>
+                  <th>Expected Permission (E)</th>
+                  <th>Classification</th>
+                </tr>
+              </thead>
+              <tbody id="permissions-matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: PERMISSION AUDITING & ANALYSIS (SET THEORY & BOOLEAN LOGIC) -->
+      <section id="sec-audit" class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Permission Auditing &amp; Analysis (Set Theory &amp; Boolean Logic)</h2>
+            <p class="section-sub">
+              Universal Set <code>U = V_employee × V_document</code> · Extra: <code>A − E</code> (<code>A ∧ ¬E</code>) · Missing: <code>E − A</code> (<code>¬A ∧ E</code>) · Match: <code>(A ∩ E) ∪ (Aᶜ ∩ Eᶜ)</code> (<code>(A ∧ E) ∨ (¬A ∧ ¬E)</code>)
+            </p>
+          </div>
+          <button id="run-audit-btn" class="btn btn-outline btn-sm" type="button">Refresh Audit</button>
+        </div>
+
+        <div class="panel">
+          <div class="filter-row">
+            <div class="form-group">
+              <label for="audit-dept-filter">Department</label>
+              <select id="audit-dept-filter"><option value="">All Departments</option></select>
+            </div>
+            <div class="form-group">
+              <label for="audit-emp-filter">Employee</label>
+              <select id="audit-emp-filter"><option value="">All Employees</option></select>
+            </div>
+            <div class="form-group">
+              <label for="audit-file-filter">Document</label>
+              <select id="audit-file-filter"><option value="">All Documents</option></select>
+            </div>
+            <div class="form-group">
+              <label for="audit-status-filter">Classification</label>
+              <select id="audit-status-filter">
+                <option value="ALL">All Pairs in U</option>
+                <option value="EXTRA">Extra (A=1, E=0)</option>
+                <option value="MISSING">Missing (A=0, E=1)</option>
+                <option value="MATCH">Match (A = E)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <div class="m-label">Total Pairs |U|</div>
+            <div class="m-value" id="audit-total-u">0</div>
+            <div class="m-sub" id="audit-eq-check">Set = Boolean verified</div>
+          </div>
+          <div class="metric-box match">
+            <div class="m-label">Match: (A ∩ E) ∪ (Aᶜ ∩ Eᶜ)</div>
+            <div class="m-value" id="audit-match-count">0</div>
+            <div class="m-sub" id="audit-match-breakdown">1=1: 0 · 0=0: 0</div>
+          </div>
+          <div class="metric-box extra">
+            <div class="m-label">Extra: A − E (A ∧ ¬E)</div>
+            <div class="m-value" id="audit-extra-count">0</div>
+            <div class="m-sub">Actual = 1, Expected = 0</div>
+          </div>
+          <div class="metric-box missing">
+            <div class="m-label">Missing: E − A (¬A ∧ E)</div>
+            <div class="m-value" id="audit-missing-count">0</div>
+            <div class="m-sub">Actual = 0, Expected = 1</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Pairwise Audit Records</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Document</th>
+                  <th>Actual (A)</th>
+                  <th>Expected (E)</th>
+                  <th>Result</th>
+                  <th>Set Theory</th>
+                  <th>Boolean Logic</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: PERMISSION IMPACT ASSESSMENT (BIPARTITE GRAPH THEORY) -->
+      <section id="sec-impact" class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Permission Impact Assessment (Bipartite Graph G = (V, E))</h2>
+            <p class="section-sub">
+              <code>V = V_employee ∪ V_document</code> · <code>E = {(employee, document) | Actual Permission = 1}</code>. Preview proposed Actual Permission changes before committing (Expected Permission is automatic).
+            </p>
+          </div>
+          <div class="inline-actions">
+            <label class="inline-label" for="graph-dept-select">Department:</label>
+            <select id="graph-dept-select"></select>
+          </div>
+        </div>
+
+        <div class="impact-grid">
+          <div class="panel">
+            <h3>Propose Permission Change</h3>
+            <form id="stage-change-form" class="stacked-form">
+              <div class="form-group">
+                <label for="impact-emp-select">Employee</label>
+                <select id="impact-emp-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="impact-file-select">Document</label>
+                <select id="impact-file-select" required></select>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="impact-type-select">Permission Type</label>
+                  <select id="impact-type-select">
+                    <option value="ACTUAL">Actual Permission (A)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="impact-value-select">Proposed Value</label>
+                  <select id="impact-value-select">
+                    <option value="1">1 — Access</option>
+                    <option value="0">0 — No Access</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Add Proposal to Preview</button>
+            </form>
+
+            <div class="staged-section">
+              <div class="staged-head">
+                <strong>Staged Proposals (<span id="scenario-count">0</span>)</strong>
+                <button id="clear-scenario-btn" class="btn btn-outline btn-sm" type="button">Discard All</button>
+              </div>
+              <ul id="scenario-list" class="staged-list"></ul>
+              <div class="form-group" style="margin-top:0.65rem;">
+                <label for="impact-commit-note">Change Note (optional)</label>
+                <input id="impact-commit-note" type="text" placeholder="Reason for change..." />
+              </div>
+              <div class="btn-row" style="margin-top:0.65rem;">
+                <button id="preview-impact-btn" class="btn btn-outline btn-sm" type="button">Refresh Preview</button>
+                <button id="commit-impact-btn" class="btn btn-success btn-sm" type="button" disabled>Confirm &amp; Apply Changes</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Current vs. Proposed Bipartite Graph (Matplotlib)</h3>
+            <div class="visual-box">
+              <img id="impact-graph-img" alt="Current vs Proposed Employee-Document Bipartite Graph" />
+            </div>
+          </div>
+        </div>
+
+        <div id="impact-alerts-box" class="alerts-stack"></div>
+      </section>
+
+      <!-- SECTION 6: PERMISSION CHANGE HISTORY -->
+      <section id="sec-history" class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Permission Change History</h2>
+            <p class="section-sub">Audit log of confirmed Actual and Expected permission changes.</p>
+          </div>
+          <div class="inline-actions">
+            <button id="clear-history-btn" class="btn btn-danger btn-sm" type="button">Clear History</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Employee</th>
+                  <th>Document</th>
+                  <th>Permission Type</th>
+                  <th>Previous → New</th>
+                  <th>Updated By</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="change-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Employee Workspace -->
+  <div id="employee-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand-lockup">
+          <span class="brand-badge small">IQ</span>
+          <div>
+            <div class="brand-name">AccessIQ</div>
+            <div class="brand-tagline">
+              A Smart File Access Management and Permission Impact Analysis System for Organizations Using Set Theory, Boolean Logic and Graph Theory.
+            </div>
+          </div>
+        </div>
+
+        <div class="user-bar">
+          <span class="role-tag employee">Employee</span>
+          <span id="emp-portal-identity" class="user-label"></span>
+          <button id="emp-logout-btn" class="btn btn-outline btn-sm" type="button">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="workspace-section">
+        <h2>My Profile</h2>
+        <div class="panel profile-grid" id="emp-profile-card"></div>
+      </section>
+
+      <section class="workspace-section">
+        <div class="section-head">
+          <div>
+            <h2>Authorized Organizational Documents</h2>
+            <p class="section-sub">Showing only documents for which your Actual Permission = 1.</p>
+          </div>
+          <div class="inline-actions">
+            <input id="emp-doc-search" class="search-field" type="search" placeholder="Search documents..." />
+            <select id="emp-doc-category">
+              <option value="">All Categories</option>
+              <option value="Public">Public</option>
+              <option value="Department-wise">Department-wise</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>File ID</th>
+                  <th>Document Title</th>
+                  <th>Category</th>
+                  <th>Department</th>
+                  <th>Format &amp; Size</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="emp-documents-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-modal">
+      <h3 id="confirm-modal-title">Confirm Action</h3>
+      <p id="confirm-modal-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="btn btn-outline btn-sm" type="button">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-danger btn-sm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Employee Modal -->
+  <div id="edit-emp-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Edit Employee Record</h3>
+      <form id="edit-emp-form" class="stacked-form">
+        <input id="edit-emp-id" type="hidden" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="edit-emp-code">Employee ID</label>
+            <input id="edit-emp-code" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-emp-name">Full Name</label>
+            <input id="edit-emp-name" type="text" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-emp-email">Email</label>
+          <input id="edit-emp-email" type="email" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="edit-emp-dept">Department</label>
+            <input id="edit-emp-dept" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-emp-role">Job Role</label>
+            <input id="edit-emp-role" type="text" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="edit-emp-active">Account Status</label>
+            <select id="edit-emp-active">
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-emp-password">Reset Password (optional)</label>
+            <input id="edit-emp-password" type="password" placeholder="Leave blank to keep current" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="edit-emp-cancel" class="btn btn-outline btn-sm" type="button">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Document Modal -->
+  <div id="edit-file-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Edit Document Record</h3>
+      <form id="edit-file-form" class="stacked-form">
+        <input id="edit-file-id" type="hidden" />
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="edit-file-code">Document ID</label>
+            <input id="edit-file-code" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-file-category">Category</label>
+            <select id="edit-file-category" required>
+              <option value="Department-wise">Department-wise</option>
+              <option value="Public">Public</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-file-title">Document Title</label>
+          <input id="edit-file-title" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-file-dept">Department</label>
+          <input id="edit-file-dept" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-file-desc">Description</label>
+          <textarea id="edit-file-desc" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="edit-file-upload">Replace Document File (optional)</label>
+          <input id="edit-file-upload" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" />
+        </div>
+        <div class="modal-actions">
+          <button id="edit-file-cancel" class="btn btn-outline btn-sm" type="button">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Document</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card preview-modal-card">
+      <div class="section-head">
+        <div>
+          <h3 id="preview-modal-title">Document Preview</h3>
+          <p id="preview-modal-subtitle" class="section-sub"></p>
+        </div>
+        <div class="btn-row">
+          <a id="preview-download-link" class="btn btn-primary btn-sm" href="#">Download Original</a>
+          <button id="preview-close-btn" class="btn btn-outline btn-sm" type="button">Close</button>
+        </div>
+      </div>
+      <div id="preview-body" class="preview-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js?v=6"></script>
+</body>
+</html>
